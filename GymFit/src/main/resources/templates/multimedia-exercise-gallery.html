@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Reutiliza el encabezado común y define el título de esta página. -->
+<head th:replace="~{layout :: head('Guía de ejercicios')}"></head>
+
+<body>
+<!-- Reutiliza la barra lateral de GymFit. -->
+<aside th:replace="~{layout :: sidebar}"></aside>
+
+<main>
+    <!-- Muestra el encabezado común con el título de la guía. -->
+    <header th:replace="~{layout :: topbar('Guía de ejercicios')}"></header>
+
+    <!-- Espacio común para mensajes del sistema. -->
+    <div th:replace="~{layout :: alerts}"></div>
+
+    <!-- Presentación de la guía y su propósito. -->
+    <section class="panel">
+        <p class="eyebrow">TÉCNICA Y MOVIMIENTO</p>
+        <h2>Entrená con confianza</h2>
+        <p>
+            En GymFit, nuestro equipo está para ayudarte cuando lo necesites.
+            Si preferís aprender por tu cuenta, en esta guía vas a encontrar
+            videos y consejos para realizar correctamente los ejercicios de
+            nuestras rutinas, respetando la técnica y escuchando a tu cuerpo.
+        </p>
+    </section>
+
+    <!-- Crea una ficha por cada ejercicio recibido desde el controlador. -->
+    <section class="card-grid">
+        <article class="exercise-card" th:each="exercise : ${exercises}">
+            <div class="section-heading">
+                <span class="tile-icon">◇</span>
+                <span class="pill" th:text="${exercise.difficulty}"></span>
+            </div>
+
+            <p class="eyebrow" th:text="${exercise.muscle}"></p>
+            <h2 th:text="${exercise.name}"></h2>
+            <small th:text="${exercise.equipment}"></small>
+            <p th:text="${exercise.description}"></p>
+
+            <!-- Muestra el video asociado al ejercicio actual. -->
+            <video
+                    controls
+                    preload="metadata"
+                    th:if="${videoFiles[exercise.name] != null}"
+                    style="display: block; width: 100%; height: auto; max-height: 360px;
+           border-radius: 10px; margin-top: 1rem;">
+
+                <source th:src="${videoFiles[exercise.name]}" type="video/mp4">
+
+                Tu navegador no puede reproducir este video.
+            </video>
+
+            <!-- Aparece si todavía no hay un video asignado a ese ejercicio. -->
+            <p class="muted" th:unless="${videoFiles[exercise.name] != null}">
+                Video didáctico: próximamente
+            </p>
+        </article>
+    </section>
+</main>
+</body>
+</html>

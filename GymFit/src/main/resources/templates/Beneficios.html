@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Usa el encabezado compartido y establece el título de la página. -->
+<head th:replace="~{layout :: head('Beneficios')}"></head>
+
+<body>
+<!-- Muestra la barra lateral del sistema. -->
+<aside th:replace="~{layout :: sidebar}"></aside>
+
+<main>
+    <!-- Muestra la barra superior de esta sección. -->
+    <header th:replace="~{layout :: topbar('Beneficios')}"></header>
+
+    <!-- Muestra mensajes de éxito o error. -->
+    <div th:replace="~{layout :: alerts}"></div>
+
+    <!-- Presenta el propósito de la sección. -->
+    <section class="panel">
+        <p class="eyebrow">BENEFICIOS GYMFIT</p>
+        <h2>Promociones para acompañar tu entrenamiento</h2>
+        <p>
+            Consultá beneficios de demostración en salud, indumentaria deportiva
+            y comida fit. Seleccioná una promoción para generar un cupón.
+        </p>
+    </section>
+
+    <!-- Crea una tarjeta por cada promoción recibida desde el controlador. -->
+    <section class="card-grid">
+        <article class="exercise-card" th:each="beneficio : ${beneficios}">
+            <!-- Muestra la imagen del proveedor de esta promoción. -->
+            <img
+                    th:if="${imagenesBeneficios[beneficio.proveedor] != null}"
+                    th:src="${imagenesBeneficios[beneficio.proveedor]}"
+                    th:alt="|Imagen de ${beneficio.proveedor}|"
+                    class="imagen-beneficio">
+            <div class="section-heading">
+                <span class="tile-icon">%</span>
+                <span class="pill" th:text="${beneficio.categoria}"></span>
+            </div>
+
+            <p class="eyebrow" th:text="${beneficio.proveedor}"></p>
+            <h2 th:text="${beneficio.nombre}"></h2>
+            <p th:text="${beneficio.descripcion}"></p>
+
+            <p>
+                <strong>Promoción:</strong>
+                <span th:text="${beneficio.descuento}"></span>
+            </p>
+
+            <p class="muted">
+                <strong>Válida hasta:</strong>
+                <span th:text="${beneficio.fechaVencimiento}"></span>
+            </p>
+
+
+            <!-- Envía la solicitud para generar un cupón para esta promoción. -->
+            <form
+                    th:if="${beneficio.activo}"
+                    th:action="@{/beneficios/{id}/cupon(id=${beneficio.id})}"
+                    method="post">
+                <button type="submit">Obtener cupón</button>
+            </form>
+
+            <!-- Informa si la promoción fue desactivada. -->
+            <p class="muted" th:unless="${beneficio.activo}">
+                Esta promoción no está disponible.
+            </p>
+        </article>
+
+        <!-- Aparece cuando todavía no se cargaron promociones. -->
+        <p class="muted" th:if="${#lists.isEmpty(beneficios)}">
+            Todavía no hay beneficios disponibles.
+        </p>
+    </section>
+</main>
+</body>
+</html>
